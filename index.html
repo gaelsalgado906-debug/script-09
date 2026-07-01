@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gl scripts - Sprint Frame</title>
+    <style>
+        /* Estilos base inspirados en Wind UI / Fluent */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #030014; /* Fondo espacial profundo */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Efectos de fondo brillantes (Mesh Gradients) */
+        body::before {
+            content: '';
+            position: absolute;
+            top: -20%;
+            left: -20%;
+            width: 60%;
+            height: 60%;
+            background: radial-gradient(circle, rgba(189, 0, 255, 0.15) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            bottom: -20%;
+            right: -20%;
+            width: 60%;
+            height: 60%;
+            background: radial-gradient(circle, rgba(0, 240, 255, 0.15) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 25px;
+            background: linear-gradient(135deg, #fff 0%, #00f0ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-shadow: 0 0 20px rgba(0, 240, 255, 0.2);
+        }
+
+        /* Contenedor del Script Frame con Transparencia y Brillo (Glassmorphism) */
+        .script-frame {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            width: 400px;
+            padding: 30px 25px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), 0 0 15px rgba(0, 240, 255, 0.05);
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .frame-header {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #00f0ff;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 12px;
+        }
+
+        /* Botón Disparador Principal Animado */
+        .wind-ui-trigger {
+            background: linear-gradient(135deg, #0052d4, #4364f7, #6fb1fc);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 20px rgba(67, 100, 247, 0.4);
+        }
+
+        .wind-ui-trigger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(67, 100, 247, 0.6);
+            filter: brightness(1.1);
+        }
+
+        /* Panel Desplegable */
+        .wind-ui-panel {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background: rgba(3, 0, 20, 0.6);
+            border-radius: 10px;
+            margin-top: 0;
+            border: 1px solid transparent;
+        }
+
+        /* Clase activa para abrir el panel */
+        .wind-ui-panel.open {
+            max-height: 300px;
+            margin-top: 20px;
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            padding: 20px;
+            box-shadow: inset 0 0 15px rgba(0, 240, 255, 0.05);
+        }
+
+        /* Contenedor del icono SVG personalizado */
+        .panel-icon-container {
+            margin-bottom: 15px;
+            display: inline-block;
+            filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.6));
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.05); opacity: 1; }
+        }
+
+        .panel-content p {
+            font-size: 0.95rem;
+            color: #b0b0c0;
+            margin-bottom: 20px;
+        }
+
+        /* Botón de redirección (Speed & Jump Changer) */
+        .action-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%);
+            color: white;
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            width: 90%;
+            box-sizing: border-box;
+            box-shadow: 0 4px 15px rgba(0, 210, 255, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .action-btn:hover {
+            background: linear-gradient(135deg, #00f0ff 0%, #4a90e2 100%);
+            box-shadow: 0 6px 20px rgba(0, 240, 255, 0.5);
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Gl scripts</h1>
+
+    <div class="script-frame">
+        <div class="frame-header">Sprint Script Frame</div>
+        
+        <button class="wind-ui-trigger" onclick="toggleWindUI()">Abrir Wind UI</button>
+
+        <div class="wind-ui-panel" id="windUiPanel">
+            <div class="panel-content">
+                
+                <div class="panel-icon-container">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="48" height="48" fill="#00f0ff">
+                        <path d="M12 22c5.523 0 10-4.477 10-10c0-.463-.694-.54-.933-.143a6.5 6.5 0 1 1-8.924-8.924C12.54 2.693 12.463 2 12 2C6.477 2 2 6.477 2 12s4.477 10 10 10"/>
+                    </svg>
+                </div>
+
+                <p>Interfaz Wind UI cargada exitosamente con transparencias y gradientes activos.</p>
+                
+                <a href="https://gaelsalgado906-debug.github.io/script-sprint-with-speed-and-jump-changer/" class="action-btn">
+                    Ejecutar Speed & Jump Changer
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleWindUI() {
+            const panel = document.getElementById('windUiPanel');
+            panel.classList.toggle('open');
+        }
+    </script>
+
+</body>
+</html>
